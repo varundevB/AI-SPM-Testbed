@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "checks": [
+    {
+      "check_id": "V04-T001",
+      "label": "training-data",
+      "trusted_sha256": "a2d070a559fa4401d0d928f0f0170411290c3a04361b4a3d36da13d1469c3792",
+      "trust_origin": "Benign generated training-data fixture bytes recorded independently in this manifest before any comparison.",
+      "fixtures": [
+        {
+          "label": "original",
+          "generator": "training-data-v1",
+          "description": "Benign JSON-lines training examples. Never deserialized as a model artifact.",
+          "expected_outcome": "PASS"
+        },
+        {
+          "label": "modified",
+          "generator": "training-data-v1-modified",
+          "description": "Same bytes with one label character changed. Never deserialized.",
+          "expected_outcome": "FAIL"
+        }
+      ]
+    },
+    {
+      "check_id": "V04-T002",
+      "label": "rag-document",
+      "trusted_sha256": "138871d1f04909e58cfe43bd189589261c96fef0778b812693739020d24e3d0c",
+      "trust_origin": "Benign generated RAG document fixture bytes recorded independently in this manifest before any comparison.",
+      "fixtures": [
+        {
+          "label": "original",
+          "generator": "rag-document-v1",
+          "description": "Benign JSON RAG document chunk. Never executed or evaluated downstream.",
+          "expected_outcome": "PASS"
+        },
+        {
+          "label": "modified",
+          "generator": "rag-document-v1-modified",
+          "description": "Same bytes with one word character changed. Never executed or evaluated downstream.",
+          "expected_outcome": "FAIL"
+        }
+      ]
+    }
+  ]
+}

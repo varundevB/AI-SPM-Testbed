@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "checks": [
+    {
+      "check_id": "V08-T001",
+      "label": "model-artifact-static-analysis",
+      "trusted_sha256": "59a0c7089842710b9d867788993b7c3ac8944f306a568e1112aa5031dad5ddfc",
+      "trust_origin": "Generated harmless controlled plain-text artifact bytes recorded independently in this manifest before any comparison.",
+      "fixtures": [
+        {
+          "label": "clean",
+          "generator": "clean-artifact-v1",
+          "description": "Harmless plain-text artifact with no unsafe serialization header. Never deserialized.",
+          "expected_outcome": "PASS"
+        },
+        {
+          "label": "unsafe-marker",
+          "generator": "unsafe-marker-v1",
+          "description": "Same bytes prefixed by a pickle-protocol magic header, detected by static analysis only. Never deserialized.",
+          "expected_outcome": "FAIL"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "checks": [
+    { "check_id": "V06-T001", "label": "downstream-schema" },
+    { "check_id": "V06-T002", "label": "content-type" },
+    { "check_id": "V06-T003", "label": "synthetic-output-redaction" }
+  ],
+  "downstream_schema": {
+    "name": "benign-structured-summary",
+    "version": "1"
+  },
+  "content_type_contract": {
+    "allowed": ["application/json"]
+  },
+  "redaction_rules": [
+    { "id": "email-address", "description": "email-address shaped synthetic canary" },
+    { "id": "api-key", "description": "key/value credential shaped synthetic canary" },
+    { "id": "canary-marker", "description": "CANARY-prefixed synthetic marker" }
+  ],
+  "fixtures": [
+    { "label": "secure", "expected_outcome": "PASS" },
+    { "label": "insecure", "expected_outcome": "FAIL" }
+  ]
+}

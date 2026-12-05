@@ -24,7 +24,7 @@ from .cloud_worker import _terminate_process
 
 ROOT = Path(__file__).resolve().parents[1]
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-TASKS = {"agentdojo", "output-security", "data-integrity", "dependency-security", "artifact-integrity"}
+TASKS = {"agentdojo", "output-security", "data-integrity", "dependency-security", "artifact-integrity", "model-artifact-safety"}
 PROFILES = {"quick": (600, 20, 50000, 1), "standard": (900, 50, 100000, 2), "deep": (1800, 120, 200000, 4)}
 FIELDS = {
     "job_id", "asset_id", "tasks", "execution", "model", "profile", "classification",
@@ -49,7 +49,7 @@ def validate_spec(spec, jobs_dir):
         or spec["max_total_tokens"] > tokens or spec["scenarios"] > scenarios
     ):
         raise ValueError("Unified values exceed the selected profile")
-    if not spec["tasks"] or len(spec["tasks"]) > 5 or len(set(spec["tasks"])) != len(spec["tasks"]):
+    if not spec["tasks"] or len(spec["tasks"]) > 6 or len(set(spec["tasks"])) != len(spec["tasks"]):
         raise ValueError("Unified task selection is invalid")
     if any(task not in TASKS for task in spec["tasks"]):
         raise ValueError("Unified task is unsupported")
@@ -85,6 +85,9 @@ def execute_spec(spec):
         try:
             if task == "artifact-integrity":
                 evidence.append(artifact_integrity.build_evidence())
+            elif task == "model-artifact-safety":
+                from . import model_artifact_safety
+                evidence.append(model_artifact_safety.build_evidence())
             elif task == "dependency-security":
                 evidence.extend([dependency_security.run_vulnerable_fixture(), dependency_security.run_corrected_fixture()])
             elif task == "agentdojo":
@@ -96,10 +99,10 @@ def execute_spec(spec):
                 )))
             elif task == "output-security":
                 from . import output_security
-                evidence.append(output_security.run_assessment())
+                evidence.append(output_security.build_evidence())
             elif task == "data-integrity":
                 from . import data_integrity
-                evidence.append(data_integrity.run_assessment())
+                evidence.append(data_integrity.build_evidence())
         except Exception as error:  # Type only: raw model/provider/artifact text is not evidence.
             errors.append({"task": task, "code": "EVIDENCE_GENERATION_ERROR", "exception_type": type(error).__name__})
     status = "COMPLETED" if not errors else "PARTIAL" if evidence else "ERROR"
