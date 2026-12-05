@@ -1,5 +1,11 @@
 **
 !requirements.txt
+!requirements-agentdojo.txt
+!requirements-supplychain.txt
+!Dockerfile.unified
+!manifests/
+!manifests/supplychain/
+!manifests/supplychain/**
 !ai_spm_testbed/
 !ai_spm_testbed/**
 

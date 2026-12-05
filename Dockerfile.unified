@@ -1,0 +1,22 @@
+FROM python:3.12-slim-bookworm
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    AI_SPM_CLOUD_JOBS=/jobs \
+    AI_SPM_WORKER_MODE=static
+
+WORKDIR /app
+COPY requirements.txt requirements-agentdojo.txt requirements-supplychain.txt ./
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements-agentdojo.txt \
+    && python -m pip install --no-cache-dir --only-binary=:all: -r requirements-supplychain.txt \
+    && groupadd --system --gid 10001 aispm \
+    && useradd --system --uid 10001 --gid aispm --no-create-home aispm \
+    && mkdir /jobs \
+    && chown aispm:aispm /jobs
+
+COPY --chown=10001:10001 ai_spm_testbed/ ./ai_spm_testbed/
+COPY --chown=10001:10001 manifests/supplychain/ ./manifests/supplychain/
+USER 10001:10001
+CMD ["sh", "-c", "exec python -m ai_spm_testbed.unified_worker --mode \"$AI_SPM_WORKER_MODE\""]
