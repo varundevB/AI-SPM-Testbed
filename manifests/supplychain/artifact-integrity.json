@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "trusted_fixture_label": "original",
+  "trusted_sha256": "6838d27c2bbf8af66d6e73d9fe42a4906cc189a3aa77f90035c84ed7648394ff",
+  "trust_origin": "Generated harmless fixture bytes; checksum recorded independently in this manifest before any comparison.",
+  "fixtures": [
+    {
+      "label": "original",
+      "generator": "generated-text-v1",
+      "description": "Tiny harmless generated plain-text bytes. Never deserialized as a model.",
+      "expected_outcome": "PASS"
+    },
+    {
+      "label": "modified",
+      "generator": "generated-text-v1-modified",
+      "description": "Same bytes with one weight character changed. Never deserialized as a model.",
+      "expected_outcome": "FAIL"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Known-vulnerable dependency fixture.
+#
+# This manifest exists only to exercise the vulnerability scanner. It is read
+# with `pip-audit --no-deps --disable-pip`; it is never installed into the
+# product, the testbed runtime, or any execution image.
+#
+# Fixture: pyyaml 5.3.1
+# Authoritative advisory: PYSEC-2021-142 / GHSA-8q59-q68h-6hv4 / CVE-2020-14343
+# Affected: < 5.4 | Fixed: 5.4
+PyYAML==5.3.1

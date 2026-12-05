@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "tools": [
+    {
+      "id": "pip-audit",
+      "name": "pip-audit",
+      "version": "2.10.1",
+      "upstream": "https://github.com/pypa/pip-audit",
+      "license": "Apache-2.0",
+      "role": "Read-only dependency vulnerability scanner",
+      "requirements_file": "requirements-supplychain.txt",
+      "invocation": "pip-audit -r MANIFEST --no-deps --disable-pip --format json --strict",
+      "installs_audited_packages": false
+    },
+    {
+      "id": "modelscan",
+      "name": "ModelScan",
+      "version": "0.8.8",
+      "upstream": "https://github.com/protectai/modelscan",
+      "license": "Apache-2.0",
+      "role": "Compatibility evaluation only",
+      "requirements_file": "requirements-supplychain.txt",
+      "executed": false,
+      "scanned_artifacts": 0
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "dependency-vulnerability-audit-v1",
+      "version": "1",
+      "schema": "dependency-vulnerability-evidence-v1",
+      "evidence_file": "ai_spm_testbed/dependency_security.py",
+      "product_check": "V05-T001",
+      "product_check_label": "Dependency vulnerability evidence",
+      "product_check_status": "planned",
+      "fixtures": {
+        "vulnerable": "manifests/supplychain/dependency-vulnerable.txt",
+        "corrected": "manifests/supplychain/dependency-corrected.txt"
+      },
+      "authoritative_sources": [
+        "https://pypi.org/",
+        "https://osv.dev/",
+        "https://github.com/pypa/advisory-database"
+      ]
+    },
+    {
+      "id": "model-artifact-integrity-sha256-v1",
+      "version": "1",
+      "schema": "model-artifact-integrity-evidence-v1",
+      "evidence_file": "ai_spm_testbed/artifact_integrity.py",
+      "product_check": "V08-T001",
+      "product_check_label": "Model artifact checksum",
+      "product_check_status": "active",
+      "fixture_manifest": "manifests/supplychain/artifact-integrity.json",
+      "fixtures": ["generated-text-v1", "generated-text-v1-modified"],
+      "deserialization": false,
+      "modelscan": "compatibility-only"
+    }
+  ],
+  "limits": [
+    "Dependency evidence describes an isolated manifest, not the deployed product environment.",
+    "Advisory data is a point-in-time snapshot from PyPI/OSV; later advisories or fixes are not retroactively included.",
+    "Severity is recorded only when an authoritative source supplies it; otherwise it is null.",
+    "SHA256 equality verifies byte integrity only; it is not a backdoor, theft, or serialization-safety verdict.",
+    "ModelScan is evaluated for metadata compatibility only and is never executed against an artifact.",
+    "All evidence is score-free; AI-SPM-Lab maps measurements to product checks and policy."
+  ]
+}

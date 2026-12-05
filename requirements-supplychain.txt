@@ -1,0 +1,11 @@
+# Dedicated, non-runtime tools for supply-chain evidence generation.
+#
+# This environment is intentionally separate from requirements.txt. It is used
+# only to read isolated dependency manifests and to hash generated fixture
+# bytes. It is never installed into the product or the testbed runtime.
+#
+# Pinned official releases:
+#   pip-audit  https://github.com/pypa/pip-audit
+#   modelscan  https://github.com/protectai/modelscan
+pip-audit==2.10.1
+modelscan==0.8.8

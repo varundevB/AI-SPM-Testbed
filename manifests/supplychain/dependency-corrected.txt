@@ -1,0 +1,5 @@
+# Corrected counterpart fixture.
+#
+# Same package as dependency-vulnerable.txt, pinned to a release above the
+# fixed version from the advisory. Read-only manifest; never installed.
+PyYAML==6.0.2
