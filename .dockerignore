@@ -15,7 +15,6 @@ ai_spm_testbed/**/*.pyc
 ai_spm_testbed/**/*.pyo
 .venv/
 tests/
-manifests/
 .env
 .env.*
 !.env.example
