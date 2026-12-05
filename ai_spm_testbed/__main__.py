@@ -4,11 +4,28 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import subprocess
 import sys
+import time
 
 from .health import health
-from .runner import run_art
+from .runner import _error_result
 from .targets import targets
+
+
+def bounded_art() -> dict:
+    started = time.perf_counter()
+    environment = {key: os.environ[key] for key in ("PATH", "TMPDIR", "LANG", "SYSTEMROOT") if key in os.environ}
+    environment.update(OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
+    try:
+        job = subprocess.run(
+            [sys.executable, "-m", "ai_spm_testbed.runner"],
+            capture_output=True, text=True, check=True, timeout=120, env=environment,
+        )
+        return json.loads(job.stdout)
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError):
+        return _error_result(started)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -20,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
     if args.command == "run-art":
-        result = run_art()
+        result = bounded_art()
     elif args.command == "health":
         result = health()
     elif args.command == "targets":
@@ -31,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sys.stdout.write(json.dumps(result, indent=2) + "\n")
     sys.stdout.flush()
-    return 0
+    return int(result.get("execution_status") == "ERROR" or result.get("status") == "error")
 
 
 if __name__ == "__main__":

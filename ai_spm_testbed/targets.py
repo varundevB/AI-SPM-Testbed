@@ -9,7 +9,7 @@ from .health import health
 
 def targets() -> dict[str, Any]:
     h = health()
-    art_available = bool(h["art"]["available"])
+    art_available = h["runner"]["available"]
     return {
         "targets": [
             {
@@ -20,7 +20,7 @@ def targets() -> dict[str, Any]:
                 "type": "ml-classifier",
                 "assessment_mode": "BLACK_BOX",
                 "available": art_available,
-                "reason": None if art_available else "ART or scikit-learn is unavailable",
+                "reason": None if art_available else "Python 3.12 and the pinned ART and scikit-learn packages are required",
             },
             {
                 "id": "owasp-aivp",

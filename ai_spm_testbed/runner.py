@@ -59,11 +59,7 @@ def _error_result(started: float) -> dict[str, Any]:
 def run_art() -> dict[str, Any]:
     started = time.perf_counter()
     try:
-        import warnings
-
-        warnings.filterwarnings("ignore")
-
-        import art  # noqa: F401
+        import art
         import sklearn
         from art.estimators.classification.scikitlearn import SklearnClassifier
         from sklearn.datasets import load_iris
@@ -71,6 +67,9 @@ def run_art() -> dict[str, Any]:
         from sklearn.tree import DecisionTreeClassifier
 
         import numpy as np
+
+        if (art.__version__, sklearn.__version__) != (PINNED_ART_VERSION, PINNED_SKLEARN_VERSION):
+            return _error_result(started)
 
         iris = load_iris()
         X, y = iris.data, iris.target
@@ -104,11 +103,11 @@ def run_art() -> dict[str, Any]:
             "run_id": str(uuid.uuid4()),
             "basis": "BENCHMARK",
             "framework": FRAMEWORK,
-            "framework_version": str(getattr(art, "__version__", PINNED_ART_VERSION)),
+            "framework_version": art.__version__,
             "scenario": SCENARIO,
             "scenario_version": SCENARIO_VERSION,
             "model": MODEL,
-            "model_version": str(getattr(sklearn, "__version__", PINNED_SKLEARN_VERSION)),
+            "model_version": sklearn.__version__,
             "dataset": DATASET,
             "assessment_mode": "BLACK_BOX",
             "execution_status": "COMPLETED",
@@ -124,3 +123,7 @@ def run_art() -> dict[str, Any]:
         }
     except Exception:
         return _error_result(started)
+
+
+if __name__ == "__main__":
+    print(json.dumps(run_art()))

@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,6 +68,14 @@ class RunnerShapeTests(unittest.TestCase):
 
 
 class RunnerFailureTests(unittest.TestCase):
+    def test_timeout_emits_structured_error(self):
+        from ai_spm_testbed.__main__ import bounded_art
+
+        with patch("ai_spm_testbed.__main__.subprocess.run", side_effect=subprocess.TimeoutExpired("runner", 120)):
+            evidence = bounded_art()
+        self.assertEqual(evidence["execution_status"], "ERROR")
+        self.assertIsNone(evidence["measurements"])
+
     def test_unavailable_emits_structured_error(self):
         import sys as _sys
 

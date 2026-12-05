@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PYTHON="${PYTHON:-/Library/Frameworks/Python.framework/Versions/3.12/bin/python3}"
+testbed_python="${AI_SPM_TESTBED_PYTHON:-python3.12}"
 
-"$PYTHON" -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install -r requirements.txt
+"$testbed_python" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 12) else "Python 3.12 is required")'
+"$testbed_python" -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: -r requirements.txt
 
 echo "Environment ready. Use: .venv/bin/python -m ai_spm_testbed run-art"

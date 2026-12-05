@@ -2,6 +2,7 @@
   "frameworks": [
     {
       "id": "art",
+      "upstream": "https://github.com/Trusted-AI/adversarial-robustness-toolbox",
       "name": "Adversarial Robustness Toolbox",
       "version": "1.20.1",
       "license": "MIT",
@@ -12,6 +13,7 @@
     },
     {
       "id": "owasp-aivp",
+      "upstream": "https://github.com/OWASP/AI-Vulnerabilities-Playground",
       "name": "OWASP AI Vulnerabilities Playground",
       "revision": "9e5565e134454c6382cbaea36ae3cb8817ec2fe3",
       "license": "MIT",

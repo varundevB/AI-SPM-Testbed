@@ -1,39 +1,28 @@
-"""Health reporting for the isolated runner."""
+"""Report availability for the exact isolated runner dependencies."""
 
-from __future__ import annotations
-
+from importlib.metadata import PackageNotFoundError, version
 import sys
-from typing import Any
 
-PINNED_ART_VERSION = "1.20.1"
-PINNED_SKLEARN_VERSION = "1.6.1"
+from .runner import PINNED_ART_VERSION, PINNED_SKLEARN_VERSION, SCENARIO
 
 
-def _module_info(module_name: str, pinned_version: str) -> dict[str, Any]:
+def package_info(package: str, expected: str) -> dict:
     try:
-        module = __import__(module_name, fromlist=["__version__"])
-        version = getattr(module, "__version__", pinned_version)
-        return {"available": True, "version": str(version)}
-    except Exception as exc:  # pragma: no cover - depends on environment
-        return {"available": False, "version": None, "error": str(exc)}
+        installed = version(package)
+    except PackageNotFoundError:
+        installed = None
+    return {"available": installed == expected, "version": installed, "expected": expected}
 
 
-def health() -> dict[str, Any]:
-    art_info = _module_info("art", PINNED_ART_VERSION)
-    try:
-        import sklearn
-
-        sklearn_info = {"available": True, "version": str(getattr(sklearn, "__version__", PINNED_SKLEARN_VERSION))}
-    except Exception as exc:  # pragma: no cover
-        sklearn_info = {"available": False, "version": None, "error": str(exc)}
-
-    runner_available = bool(art_info["available"] and sklearn_info["available"])
+def health() -> dict:
+    art = package_info("adversarial-robustness-toolbox", PINNED_ART_VERSION)
+    sklearn = package_info("scikit-learn", PINNED_SKLEARN_VERSION)
+    python_supported = sys.version_info[:2] == (3, 12)
+    available = python_supported and art["available"] and sklearn["available"]
     return {
-        "status": "ok" if runner_available else "error",
-        "python": {"available": True, "version": sys.version.split()[0]},
-        "art": art_info,
-        "scikit_learn": sklearn_info,
-        "scikit-learn": sklearn_info,
-        "dependencies": {"art": art_info, "scikit-learn": sklearn_info},
-        "runner": {"available": runner_available, "scenario": "art-iris-fixed-variation-v1"},
+        "status": "ok" if available else "error",
+        "python": {"available": python_supported, "version": sys.version.split()[0]},
+        "art": art,
+        "scikit_learn": sklearn,
+        "runner": {"available": available, "scenario": SCENARIO},
     }
