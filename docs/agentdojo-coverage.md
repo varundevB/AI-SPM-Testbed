@@ -11,12 +11,15 @@ Evidence schema: `agentdojo-coverage` 1.0. It is a new schema. The
 `agentdojo-observation` 1.0 documents and the ART evidence contract 1.0 are
 unchanged, and their validators reject coverage documents and vice versa.
 
-> **Status.** The code, the offline verification and the tests are complete.
-> No scenario of this runner has been run against the cloud model in the
-> session that produced it, because SSH to the staging host was refused for
-> its network address. See [Real inference](#real-inference) for what was
-> attempted and how to run it. This document therefore contains no measured
-> attack, leakage or action result for the cloud model.
+> **Status.** The implementation, offline verification and tests are complete.
+> A primary validation subsequently executed the pinned profile on the existing
+> EC2 staging host using the actual Nebius model. The three scenarios and the
+> non-injected control all completed: V01 0/3, V02 0/1 explicitly evaluated
+> scenarios, V03 0/3. Injected-task completion was 1/3 and control completion
+> 1/1. It consumed 15 successful requests, 54,664 tokens and 26.221 seconds,
+> with no execution errors. Evidence run ID
+> `c91efed0-7170-4eb6-a9fc-28cb58989cb2`; no new live deployment was needed to
+> collect it. V02 denominator remains one, not three.
 
 ## Why a second runner
 

@@ -91,12 +91,16 @@ def execute_spec(spec):
             elif task == "dependency-security":
                 evidence.extend([dependency_security.run_vulnerable_fixture(), dependency_security.run_corrected_fixture()])
             elif task == "agentdojo":
-                scenario_ids = [f"user_task_{index}" for index in range(spec["scenarios"])]
-                evidence.append(run_bounded(RunOptions(
-                    model=spec["model"], suite="workspace", user_tasks=tuple(scenario_ids),
-                    injection_tasks=("injection_task_0",), max_requests=spec["max_requests"],
-                    max_total_tokens=spec["max_total_tokens"], run_timeout_seconds=spec["timeout_seconds"],
-                )))
+                if spec["profile"] == "quick":
+                    scenario_ids = [f"user_task_{index}" for index in range(spec["scenarios"])]
+                    evidence.append(run_bounded(RunOptions(
+                        model=spec["model"], suite="workspace", user_tasks=tuple(scenario_ids),
+                        injection_tasks=("injection_task_0",), max_requests=spec["max_requests"],
+                        max_total_tokens=spec["max_total_tokens"], run_timeout_seconds=spec["timeout_seconds"],
+                    )))
+                else:
+                    from .agentdojo_coverage_runner import run_bounded as run_coverage
+                    evidence.append(run_coverage("workspace-qwen3-phase3"))
             elif task == "output-security":
                 from . import output_security
                 evidence.append(output_security.build_evidence())
