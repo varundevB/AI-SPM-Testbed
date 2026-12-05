@@ -5,6 +5,7 @@
 !Dockerfile.unified
 !manifests/
 !manifests/supplychain/
+!manifests/*.json
 !manifests/supplychain/**
 !ai_spm_testbed/
 !ai_spm_testbed/**
