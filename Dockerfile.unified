@@ -17,7 +17,6 @@ RUN python -m pip install --no-cache-dir -r requirements.txt \
     && chown aispm:aispm /jobs
 
 COPY --chown=10001:10001 ai_spm_testbed/ ./ai_spm_testbed/
-COPY --chown=10001:10001 manifests/supplychain/ ./manifests/supplychain/
-COPY --chown=10001:10001 manifests/output-handling.json manifests/data-integrity.json manifests/model-artifact-safety.json ./manifests/
+COPY --chown=10001:10001 manifests/ ./manifests/
 USER 10001:10001
 CMD ["sh", "-c", "exec python -m ai_spm_testbed.unified_worker --mode \"$AI_SPM_WORKER_MODE\""]
