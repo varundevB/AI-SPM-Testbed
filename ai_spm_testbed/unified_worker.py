@@ -91,7 +91,7 @@ def execute_spec(spec):
             elif task == "dependency-security":
                 evidence.extend([dependency_security.run_vulnerable_fixture(), dependency_security.run_corrected_fixture()])
             elif task == "agentdojo":
-                if spec["profile"] == "quick":
+                if spec["profile"] in {"quick", "standard"}:
                     scenario_ids = [f"user_task_{index}" for index in range(spec["scenarios"])]
                     evidence.append(run_bounded(RunOptions(
                         model=spec["model"], suite="workspace", user_tasks=tuple(scenario_ids),

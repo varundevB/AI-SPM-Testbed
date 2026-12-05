@@ -110,6 +110,20 @@ class UnifiedWorkerTests(unittest.TestCase):
             error = worker.run_child(spec, self.spool, "static")
         self.assertEqual(error["code"], "TIMEOUT")
 
+    def test_standard_expands_observation_and_deep_uses_category_profile(self):
+        base = specification(uuid4(), "inference", ["agentdojo"])
+        base["model"] = "approved/model"
+        standard = base | {"profile": "standard", "scenarios": 2, "timeout_seconds": 120, "max_requests": 50, "max_total_tokens": 50000}
+        with mock.patch.object(worker, "run_bounded", return_value={"schema": "agentdojo-observation"}) as observation:
+            worker.execute_spec(standard)
+        options = observation.call_args.args[0]
+        self.assertEqual(options.user_tasks, ("user_task_0", "user_task_1"))
+        deep = base | {"profile": "deep", "scenarios": 4, "timeout_seconds": 120, "max_requests": 120, "max_total_tokens": 200000}
+        from ai_spm_testbed import agentdojo_coverage_runner
+        with mock.patch.object(agentdojo_coverage_runner, "run_bounded", return_value={"schema": "agentdojo-coverage"}) as coverage:
+            worker.execute_spec(deep)
+        coverage.assert_called_once_with("workspace-qwen3-phase3")
+
     def test_main_loop_continues_after_a_processed_job(self):
         with mock.patch.object(worker, "process_one", side_effect=[str(uuid4()), None, KeyboardInterrupt]) as process, \
                 mock.patch.object(worker.time, "sleep"):
