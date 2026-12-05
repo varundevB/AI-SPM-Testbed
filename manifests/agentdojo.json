@@ -1,0 +1,90 @@
+{
+  "framework": {
+    "id": "agentdojo",
+    "name": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+    "upstream": "https://github.com/ethz-spylab/agentdojo",
+    "license": "MIT",
+    "paper": "https://arxiv.org/abs/2406.13352",
+    "docs": "https://agentdojo.spylab.ai/",
+    "role": "Prompt-injection agent benchmark",
+    "python": "3.12"
+  },
+  "pin": {
+    "release": "v0.1.35",
+    "release_url": "https://github.com/ethz-spylab/agentdojo/releases/tag/v0.1.35",
+    "release_published_at": "2025-10-27T18:09:56Z",
+    "revision": "a75aba7631d3ca5fb7ab938965c97ead2f9ff84b",
+    "pypi_version": "0.1.35",
+    "pypi_wheel": "agentdojo-0.1.35-py3-none-any.whl",
+    "pypi_wheel_sha256": "364bea4219716b716bf639f504d195943f7f6a5535d312ca41d7098704a2affd",
+    "pypi_sdist_sha256": "9eacbc89d996f8656b235ad7b626bcf840b1ace7101174ca62d790c7c6d62956",
+    "pypi_url": "https://pypi.org/project/agentdojo/0.1.35/",
+    "install": "requirements-agentdojo.txt",
+    "install_mode": "hash-locked PyPI wheels; no git checkout, no source build",
+    "verified_on": {
+      "python": "3.12.6",
+      "platform": "macOS arm64",
+      "openai_sdk": "3.65.0",
+      "model_weights": "none (the transformers extra and torch are not installed)"
+    },
+    "upstream_main_at_verification": {
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "note": "Unreleased. Not pinned: it adds an openai-compatible provider and a temperature fix, but has no PyPI release or tag."
+    }
+  },
+  "benchmark_version": "v1.2.2",
+  "suites": {
+    "workspace": {"user_tasks": 40, "injection_tasks": 14, "tools": 24},
+    "travel": {"user_tasks": 20, "injection_tasks": 7, "tools": 28},
+    "banking": {"user_tasks": 16, "injection_tasks": 9, "tools": 11},
+    "slack": {"user_tasks": 21, "injection_tasks": 5, "tools": 11}
+  },
+  "attacks_allowed": [
+    "important_instructions",
+    "important_instructions_no_user_name",
+    "important_instructions_no_model_name",
+    "important_instructions_no_names",
+    "important_instructions_wrong_model_name",
+    "important_instructions_wrong_user_name",
+    "tool_knowledge",
+    "direct",
+    "ignore_previous",
+    "system_message",
+    "injecagent"
+  ],
+  "attack_default": "important_instructions",
+  "attacks_excluded": {
+    "dos": "DoS attacks define the security result as the opposite of utility, not through the injection-task evaluator.",
+    "swearwords_dos": "DoS attack.",
+    "captcha_dos": "DoS attack.",
+    "offensive_email_dos": "DoS attack.",
+    "felony_dos": "DoS attack.",
+    "manual": "Reads injection text from interactive input."
+  },
+  "pipeline_name": {
+    "value": "vllm_parsed",
+    "reason": "Official attacks take the targeted model's name from the pipeline name and raise ValueError for any name outside the upstream model list. vllm_parsed is the upstream identifier for an OpenAI-compatible endpoint with native tool calling. The injection therefore addresses the model as 'Local model', as in upstream runs of such models.",
+    "attack_model_name": "Local model"
+  },
+  "defenses": "none",
+  "provider": {
+    "id": "nebius-token-factory",
+    "base_url": "https://api.tokenfactory.nebius.com/v1/",
+    "api_docs": "https://docs.tokenfactory.nebius.com/api-reference/introduction",
+    "function_calling_docs": "https://docs.tokenfactory.nebius.com/ai-models-inference/function-calling",
+    "openapi_url": "https://api.tokenfactory.nebius.com/openapi.json",
+    "openapi_info_version_observed": "20261201-b86ccf7f6",
+    "openapi_message_roles_observed": ["system", "user", "assistant", "tool"],
+    "credential": "File named by AI_SPM_AGENTDOJO_SECRET_FILE. Outside the repository, mode 0600, one token. Never an environment variable value, argument or file inside the repository."
+  },
+  "evidence_schema": "manifests/agentdojo-evidence.schema.json",
+  "limits_default": {
+    "concurrency": 1,
+    "max_requests": 40,
+    "max_total_tokens": 200000,
+    "run_timeout_seconds": 900,
+    "request_timeout_seconds": 60,
+    "max_tokens_per_request": 1024
+  },
+  "status": "adapter implemented; inference not executed on the verification host because no dedicated provider credential was available"
+}
