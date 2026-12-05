@@ -60,6 +60,17 @@ class UnifiedWorkerTests(unittest.TestCase):
         self.assertFalse((self.spool / f"{job_id}.unified.running").exists())
         self.assertNotIn("secret", json.dumps(result).lower())
 
+    def test_phase3_static_bundle_contains_all_actual_observations(self):
+        job_id, _ = self.request(tasks=["output-security", "data-integrity", "model-artifact-safety"])
+        self.assertEqual(worker.process_one(self.spool, "static"), str(job_id))
+        result = json.loads((self.spool / f"{job_id}.unified.result.json").read_text())
+        self.assertEqual(result["status"], "COMPLETED")
+        kinds = [item["scenario"] for item in result["evidence"]]
+        self.assertEqual(kinds, ["improper-output-handling-v1", "data-rag-integrity-sha256-v1", "model-artifact-static-analysis-v1"])
+        output = result["evidence"][0]["measurements"]
+        self.assertEqual(output["secure_pass_count"], 3)
+        self.assertEqual(output["insecure_fail_count"], 3)
+
     def test_worker_does_not_claim_other_execution_mode(self):
         _, _ = self.request("inference", ["dependency-security"])
         self.assertIsNone(worker.process_one(self.spool, "static"))
