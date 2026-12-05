@@ -155,7 +155,8 @@ def run_bounded(options: adapter.RunOptions) -> dict[str, Any]:
     started = time.perf_counter()
     problems = options.problems()
     if problems:
-        raise ValueError("; ".join(problems))
+        # Preserve the CLI's one-JSON-object contract without starting a child.
+        return adapter.run_benchmark(options, None)
     with tempfile.TemporaryDirectory(prefix="ai-spm-agentdojo-") as directory:
         directory_path = Path(directory)
         options_file = directory_path / "options.json"

@@ -545,10 +545,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual([e["code"] for e in evidence["execution_errors"]], ["RUNNER_FAILED"])
         self.assertNotIn("traceback", json.dumps(evidence))
 
-    def test_invalid_options_raise_before_any_child_starts(self):
+    def test_invalid_options_return_unexecuted_before_any_child_starts(self):
         with mock.patch.object(runner.subprocess, "run") as run:
-            with self.assertRaises(ValueError):
-                runner.run_bounded(adapter.RunOptions(model=""))
+            evidence = runner.run_bounded(adapter.RunOptions(model=""))
+        self.assertEqual(evidence["execution_status"], "UNEXECUTED")
+        self.assertEqual([error["code"] for error in evidence["execution_errors"]], ["INVALID_OPTIONS"])
+        self.assertEqual(schema.validate_evidence(evidence), [])
         run.assert_not_called()
 
     def test_cli_has_no_option_for_a_target_endpoint_or_key(self):

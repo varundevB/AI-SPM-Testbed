@@ -119,6 +119,16 @@ class CompletedEvidenceTests(unittest.TestCase):
         self.assertEqual(evidence["sources"]["verification"]["status"], "VERIFIED")
         self.assertEqual(evidence["sources"]["advisory_feed"]["status"], "AVAILABLE")
 
+    def test_duplicate_advisories_dedupe_when_alias_order_differs(self):
+        payload = json.loads(json.dumps(PIP_AUDIT_VULNERABLE))
+        payload["dependencies"][0]["vulns"][1]["aliases"].reverse()
+        evidence = dependency.build_completed_evidence(
+            "known-vulnerable-pyyaml-5.3.1", "a" * 64, payload, advisory_lookup=fake_osv,
+        )
+        dependency.validate_evidence(evidence)
+        self.assertEqual(evidence["measurements"]["advisory_count"], 1)
+        self.assertEqual(evidence["measurements"]["advisories"][0]["reported_occurrences"], 2)
+
     def test_corrected_fixture_is_clean(self):
         calls = []
 

@@ -324,7 +324,7 @@ def _parse_scan_payload(payload: Any) -> dict[str, Any]:
             if not isinstance(aliases, list) or not all(isinstance(v, str) for v in aliases):
                 raise InvalidScanOutput("vulnerability aliases are malformed")
 
-            key = (advisory_id, tuple(fix_versions), tuple(_unique(aliases)))
+            key = (advisory_id, tuple(sorted(fix_versions)), tuple(sorted(_unique(aliases))))
             if key in seen:
                 seen[key]["reported_occurrences"] += 1
                 continue
