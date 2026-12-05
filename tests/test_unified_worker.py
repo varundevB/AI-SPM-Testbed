@@ -110,6 +110,13 @@ class UnifiedWorkerTests(unittest.TestCase):
             error = worker.run_child(spec, self.spool, "static")
         self.assertEqual(error["code"], "TIMEOUT")
 
+    def test_main_loop_continues_after_a_processed_job(self):
+        with mock.patch.object(worker, "process_one", side_effect=[str(uuid4()), None, KeyboardInterrupt]) as process, \
+                mock.patch.object(worker.time, "sleep"):
+            with self.assertRaises(KeyboardInterrupt):
+                worker.main(["run", "--jobs-dir", str(self.spool)])
+        self.assertEqual(process.call_count, 3)
+
     def test_non_art_marker_is_ignored(self):
         (self.spool / f"{uuid4()}.request").touch()
         self.assertIsNone(worker.process_one(self.spool, "static"))

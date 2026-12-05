@@ -221,9 +221,10 @@ def main(argv=None):
         return 0
     while True:
         processed = process_one(job_dir, args.mode, os.environ.get("AI_SPM_AGENTDOJO_SECRET_FILE"))
-        if args.once or processed:
+        if args.once:
             break
-        time.sleep(1)
+        if not processed:
+            time.sleep(1)
     return 0
 
 
