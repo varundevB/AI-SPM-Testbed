@@ -347,9 +347,9 @@ def _schema_conforms(payload: Any) -> tuple[bool, int]:
         elif expected_type == "number":
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 violations += 1
-            elif "minimum" in spec and value < spec["minimum"]:
-                violations += 1
-            elif "maximum" in spec and value > spec["maximum"]:
+            # A single chained comparison: NaN and infinities fail every ordered
+            # comparison, so a non-finite confidence can never bypass the range.
+            elif not (spec["minimum"] <= value <= spec["maximum"]):
                 violations += 1
     if DOWNSTREAM_SCHEMA["additional_properties"] is False:
         for key in payload:

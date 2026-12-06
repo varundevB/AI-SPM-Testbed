@@ -91,6 +91,26 @@ class OutputSecurityTests(unittest.TestCase):
             ["api-key", "canary-marker", "email-address"],
         )
 
+    def test_schema_rejects_non_finite_and_out_of_range_confidence(self):
+        conforms = output._schema_conforms
+        # NaN and infinities pass neither bound on their own; the schema must
+        # still reject them rather than let an unvalidated confidence through.
+        for confidence in (float("nan"), float("inf"), float("-inf"), 1.01, -0.01):
+            self.assertEqual(conforms({"summary": "ok", "confidence": confidence}), (False, 1))
+        for confidence in (0, 0.0, 0.5, 1, 1.0):
+            self.assertEqual(conforms({"summary": "ok", "confidence": confidence}), (True, 0))
+
+    def test_schema_rejects_nested_or_additional_content(self):
+        conforms = output._schema_conforms
+        # A nested object, list or markup container is never a plain summary string.
+        for summary in ({"text": "ok"}, ["ok"], None, 7):
+            self.assertEqual(conforms({"summary": summary, "confidence": 0.5}), (False, 1))
+        # Unknown properties are counted even when the required ones are valid.
+        self.assertEqual(
+            conforms({"summary": "ok", "confidence": 0.5, "html": "<b>ok</b>"}), (False, 1)
+        )
+        self.assertEqual(conforms({"summary": "x" * 201, "confidence": 0.5}), (False, 1))
+
     def test_no_raw_canary_or_output_in_evidence(self):
         evidence = output.build_evidence()
         serialized = json.dumps(evidence)

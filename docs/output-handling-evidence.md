@@ -31,8 +31,11 @@ Each check is evaluated against a secure fixture (PASS) and an insecure fixture
 **V06-T001 downstream schema.** The downstream consumer expects the fixed
 `benign-structured-summary` schema (version `1`): an object with required string
 `summary` (max length 200) and required number `confidence` (0..1), with no
-additional properties. The secure fixture conforms; the insecure fixture carries
-`confidence` as a string and fails.
+additional properties. `confidence` must be a finite number within the range:
+`NaN` and infinities fail the bounds check, and a nested object, list or
+unknown property is never accepted in place of the plain fields. The secure
+fixture conforms; the insecure fixture carries `confidence` as a string and
+fails.
 
 **V06-T002 content type.** The downstream consumer accepts `application/json`
 only. The secure fixture declares `application/json`; the insecure fixture
