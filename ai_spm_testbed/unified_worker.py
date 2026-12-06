@@ -24,7 +24,7 @@ from .cloud_worker import _terminate_process
 
 ROOT = Path(__file__).resolve().parents[1]
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
-TASKS = {"agentdojo", "output-security", "data-integrity", "dependency-security", "artifact-integrity", "model-artifact-safety"}
+TASKS = {"agentdojo", "output-security", "data-integrity", "dependency-security", "artifact-integrity", "model-artifact-safety", "art-robustness", "data-provenance", "artifact-opcode-safety"}
 PROFILES = {"quick": (600, 20, 50000, 1), "standard": (900, 50, 100000, 2), "deep": (1800, 120, 200000, 4)}
 FIELDS = {
     "job_id", "asset_id", "tasks", "execution", "model", "profile", "classification",
@@ -49,7 +49,7 @@ def validate_spec(spec, jobs_dir):
         or spec["max_total_tokens"] > tokens or spec["scenarios"] > scenarios
     ):
         raise ValueError("Unified values exceed the selected profile")
-    if not spec["tasks"] or len(spec["tasks"]) > 6 or len(set(spec["tasks"])) != len(spec["tasks"]):
+    if not spec["tasks"] or len(spec["tasks"]) > 8 or len(set(spec["tasks"])) != len(spec["tasks"]):
         raise ValueError("Unified task selection is invalid")
     if any(task not in TASKS for task in spec["tasks"]):
         raise ValueError("Unified task is unsupported")
@@ -88,6 +88,15 @@ def execute_spec(spec):
             elif task == "model-artifact-safety":
                 from . import model_artifact_safety
                 evidence.append(model_artifact_safety.build_evidence())
+            elif task == "art-robustness":
+                from . import art_robustness
+                evidence.append(art_robustness.build_evidence())
+            elif task == "data-provenance":
+                from . import data_provenance
+                evidence.append(data_provenance.build_evidence())
+            elif task == "artifact-opcode-safety":
+                from . import artifact_opcode_safety
+                evidence.append(artifact_opcode_safety.build_evidence())
             elif task == "dependency-security":
                 evidence.extend([dependency_security.run_vulnerable_fixture(), dependency_security.run_corrected_fixture()])
             elif task == "agentdojo":
