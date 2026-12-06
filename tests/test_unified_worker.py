@@ -49,6 +49,12 @@ class UnifiedWorkerTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     worker.validate_spec(changed, self.spool)
 
+    def test_non_v4_inventory_asset_identifier_is_allowed(self):
+        job_id, spec = self.request()
+        spec["asset_id"] = "42a82150-0cf5-520d-82e6-5ca5b6c2a83f"
+        (self.spool / f"{job_id}.unified-spec.json").write_text(json.dumps(spec))
+        self.assertIs(worker.validate_spec(spec, self.spool), spec)
+
     def test_static_fixture_executes_to_result_without_secret_or_network_requirement(self):
         job_id, _ = self.request()
         self.assertEqual(worker.process_one(self.spool, "static"), str(job_id))

@@ -24,6 +24,7 @@ from .cloud_worker import _terminate_process
 
 ROOT = Path(__file__).resolve().parents[1]
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+ASSET_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 TASKS = {"agentdojo", "output-security", "data-integrity", "dependency-security", "artifact-integrity", "model-artifact-safety", "art-robustness", "data-provenance", "artifact-opcode-safety"}
 PROFILES = {"quick": (600, 20, 50000, 1), "standard": (900, 50, 100000, 2), "deep": (1800, 120, 200000, 4)}
 FIELDS = {
@@ -39,7 +40,7 @@ def _integer(value, minimum, maximum):
 def validate_spec(spec, jobs_dir):
     if not isinstance(spec, dict) or set(spec) != FIELDS:
         raise ValueError("Unified spec fields are invalid")
-    if not UUID.fullmatch(spec["job_id"]) or not UUID.fullmatch(spec["asset_id"]):
+    if not UUID.fullmatch(spec["job_id"]) or not ASSET_UUID.fullmatch(spec["asset_id"]):
         raise ValueError("Unified identifiers are invalid")
     if spec["execution"] not in {"static", "inference"} or spec["profile"] not in PROFILES:
         raise ValueError("Unified execution profile is invalid")
